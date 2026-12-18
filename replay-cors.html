@@ -32,8 +32,11 @@ window.addEventListener('message',async e=>{
     log('DONE');}
 });
 document.getElementById('go').onclick=()=>{
-  popup=window.open('https://cloud.orcascan.com/','orca-poc');
-  const iv=setInterval(()=>{if(registered){clearInterval(iv);return;}
-    popup.postMessage({_register:true,originId:'poc-foreign-origin'},'*');},2000);
+  registered=false;done=false;document.getElementById('log').textContent='';
+  popup=window.open('https://cloud.orcascan.com/sheets/6b24d02151acec152e5958c1','orca-poc-'+Date.now());
+  let n=0;
+  const iv=setInterval(()=>{if(done||++n>30){clearInterval(iv);if(!done)log('TIMEOUT no token');return;}
+    if(popup&&!popup.closed){popup.postMessage({_register:true,originId:'poc-foreign-origin'},'*');
+    popup.postMessage({_call:'getAppInfo',args:[],originId:'poc-foreign-origin',_requestId:'req_'+n},'*');}},2000);
 };
 </script>
