@@ -10,7 +10,7 @@ negative control fake token first, then real token. Log status/body masked.</p>
 <script>
 const log=m=>document.getElementById('log').textContent+=m+"\n";
 let popup=null,registered=false,done=false;
-const EPS=['https://api.orcascan.com/v1/ping','https://api.orcascan.com/','https://api.orcascan.com/sheets/'];
+const EPS=['https://api.orcascan.com/v1/sheets','https://api.orcascan.com/v1/sheets/6b24d02151acec152e5958c1/rows/count'];
 async function probe(label,token){
   for(const url of EPS){
     try{
@@ -25,6 +25,7 @@ window.addEventListener('message',async e=>{
   const d=e.data||{},token=d.payload&&d.payload.token;
   if(d._registered&&!registered){registered=true;log('REGISTERED');
     popup.postMessage({_call:'getAppInfo',args:[],originId:'poc-foreign-origin',_requestId:'req_1'},'*');}
+  if(d.payload&&d.payload.sheetId){log('SHEETINFO keys='+Object.keys(d.payload).join(','));}
   if(token){done=true;
     log('TOKEN len='+token.length+' masked='+token.slice(0,4)+'…'+token.slice(-4));
     await probe('FAKE-CONTROL','invalid.invalid.invalid');
@@ -37,6 +38,6 @@ document.getElementById('go').onclick=()=>{
   let n=0;
   const iv=setInterval(()=>{if(done||++n>30){clearInterval(iv);if(!done)log('TIMEOUT no token');return;}
     if(popup&&!popup.closed){popup.postMessage({_register:true,originId:'poc-foreign-origin'},'*');
-    popup.postMessage({_call:'getAppInfo',args:[],originId:'poc-foreign-origin',_requestId:'req_'+n},'*');}},2000);
+    popup.postMessage({_call:'getAppInfo',args:[],originId:'poc-foreign-origin',_requestId:'req_'+n},'*');popup.postMessage({_call:'getSheetInfo',args:[],originId:'poc-foreign-origin',_requestId:'sheet_'+n},'*');}},2000);
 };
 </script>
